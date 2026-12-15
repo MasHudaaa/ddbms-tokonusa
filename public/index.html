@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TokoNusa - Demo Database Terdistribusi</title>
+<style>
+:root{
+  --bg:#f3f6f8;--card:#fff;--ink:#15202b;--mute:#5b6b7a;--line:#e1e7ed;--soft:#f6f9fb;
+  --pri:#0f766e;--pri-h:#0b5f58;--pri-ink:#fff;
+  --ok:#15803d;--okbg:#e6f5ec;--bad:#b91c1c;--badbg:#fdeaea;--warn:#b45309;--warnbg:#fdf2dc;--info:#1d4ed8;--infobg:#e7eefc;
+  --s1:#0f766e;--s2:#2563eb;--s3:#c2410c;--shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0e1419;--card:#17202a;--ink:#e8edf2;--mute:#9aa9b8;--line:#293543;--soft:#1c2733;
+  --pri:#2dd4bf;--pri-h:#5eead4;--pri-ink:#03211e;
+  --ok:#4ade80;--okbg:#12301d;--bad:#f87171;--badbg:#3a1616;--warn:#fbbf24;--warnbg:#38290c;--info:#93b4ff;--infobg:#162447;
+  --s1:#2dd4bf;--s2:#60a5fa;--s3:#fb923c;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 48px}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar{max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--pri);color:var(--pri-ink);display:grid;place-items:center;font-weight:800;font-size:18px}
+.brand h1{font-size:18px;margin:0;line-height:1.2}.brand p{margin:0;color:var(--mute);font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--soft)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.chip.up{color:var(--ok);background:var(--okbg);border-color:transparent}.chip.up .dot{background:var(--ok)}
+.chip.down{color:var(--bad);background:var(--badbg);border-color:transparent}.chip.down .dot{background:var(--bad)}
+.banner{display:none;margin:16px 0 0;padding:12px 14px;border-radius:10px;background:var(--badbg);color:var(--bad);font-weight:600}
+.intro{margin:20px 0 4px;color:var(--mute)}
+.grid{display:grid;gap:16px;margin-top:16px}
+.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
+@media(max-width:820px){.g3,.g2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+.card h2{font-size:16px;margin:0 0 4px}.sub{color:var(--mute);font-size:13px;margin:0 0 14px}
+.stat .label{color:var(--mute);font-size:13px}.stat .num{font-size:26px;font-weight:750;margin-top:2px}.stat .hint{font-size:12px;color:var(--mute);margin-top:2px}
+.bars{display:grid;gap:12px}
+.brow .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.track{height:12px;background:var(--soft);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.fill{height:100%;border-radius:99px;transition:width .5s}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+input,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font:inherit;background:var(--card);color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 40%,transparent);outline-offset:1px}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.row>div{flex:1;min-width:110px}
+button{font:inherit;font-weight:650;padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{background:var(--soft)}
+button.pri{background:var(--pri);color:var(--pri-ink);border-color:transparent}button.pri:hover{background:var(--pri-h)}
+button:disabled{opacity:.55;cursor:wait}
+.msg{margin-top:12px;padding:11px 13px;border-radius:10px;font-size:14px}
+.msg.ok{background:var(--okbg);color:var(--ok)}.msg.bad{background:var(--badbg);color:var(--bad)}.msg.warn{background:var(--warnbg);color:var(--warn)}.msg.info{background:var(--infobg);color:var(--info)}
+.msg b{display:block;margin-bottom:2px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:650;background:var(--infobg);color:var(--info);margin:6px 6px 0 0}
+.badge.g{background:var(--okbg);color:var(--ok)}.badge.w{background:var(--warnbg);color:var(--warn)}
+.cust{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.cust .n{font-weight:750;font-size:17px}.cust .m{color:var(--mute);font-size:13px}.cust .bal{font-size:22px;font-weight:750;margin-top:6px}
+.tablewrap{overflow:auto;max-height:340px;border:1px solid var(--line);border-radius:10px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--soft);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}td.r,th.r{text-align:right}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.prod{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--soft)}.prod .pn{font-weight:650}.prod .pp{color:var(--pri);font-weight:750;margin-top:2px}
+details{margin-top:14px;border:1px dashed var(--line);border-radius:10px;padding:10px 12px}summary{cursor:pointer;font-weight:650;font-size:14px}
+.radio{display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:14px}.radio input{width:auto;margin-top:4px}.radio small{display:block;color:var(--mute)}
+ol.steps{margin:8px 0 0;padding-left:20px}ol.steps li{margin:2px 0}
+.log{font:12.5px ui-monospace,Consolas,monospace;display:grid;gap:3px;max-height:220px;overflow:auto}
+.log div{display:flex;gap:10px;padding:4px 8px;border-radius:6px;background:var(--soft)}.log .t{color:var(--mute)}.log .s2{color:var(--ok)}.log .s5{color:var(--bad)}.log .s4{color:var(--warn)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;z-index:10}
+.toast.show{opacity:1}
+.empty{color:var(--mute);font-size:14px;margin-top:10px}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><div class="logo">TN</div><div><h1>TokoNusa</h1><p>Demo database terdistribusi</p></div></div>
+  <div class="chips" id="chips" aria-live="polite"><span class="chip"><span class="dot"></span>Memeriksa shard...</span></div>
+</div></header>
+
+<div class="wrap">
+  <div class="banner" id="banner" role="alert">Server API tidak terhubung. Pastikan <b>node server.js</b> sedang berjalan.</div>
+  <p class="intro">Data pelanggan disebar ke beberapa database (shard). Halaman ini menunjukkan ke mana data disimpan dan apa yang terjadi saat ada shard yang mati. Coba matikan satu shard di Docker lalu lihat lencana di atas berubah merah.</p>
+
+  <div class="grid g3">
+    <div class="card stat"><div class="label">Total pelanggan</div><div class="num" id="stCust">-</div><div class="hint">dari semua shard aktif</div></div>
+    <div class="card stat"><div class="label">Total saldo semua akun</div><div class="num" id="stBal">-</div><div class="hint" id="stBalHint">agregasi lintas shard</div></div>
+    <div class="card stat"><div class="label">Transaksi menggantung</div><div class="num" id="stDoubt">-</div><div class="hint">in-doubt (2PC belum selesai)</div></div>
+  </div>
+
+  <div class="grid g2">
+    <section class="card">
+      <h2>Sebaran data per shard</h2>
+      <p class="sub">Pelanggan dibagi merata dengan hash sharding.</p>
+      <div class="bars" id="bars"><div class="empty">Memuat...</div></div>
+    </section>
+    <section class="card">
+      <h2>Cari pelanggan</h2>
+      <p class="sub">Kueri satu shard: sistem langsung ke shard yang tepat, tidak ke semua.</p>
+      <form id="fSearch" class="row">
+        <div><label for="cid">Nomor pelanggan (1-1000)</label><input id="cid" type="number" min="1" value="7" required></div>
+        <button class="pri" id="bSearch">Cari</button>
+      </form>
+      <div id="searchOut"></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Daftar pelanggan</h2>
+    <p class="sub">Scatter-gather: permintaan dikirim ke semua shard, lalu hasilnya digabung dan diurutkan.</p>
+    <div class="row" style="max-width:420px">
+      <div><label for="lim">Jumlah data</label><select id="lim"><option>10</option><option selected>25</option><option>50</option><option>100</option></select></div>
+      <button class="pri" id="bList">Muat daftar</button>
+    </div>
+    <div id="listOut"></div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Katalog produk</h2>
+    <p class="sub">Tabel direplikasi ke semua shard. Klik muat ulang untuk melihat shard yang melayani berganti-ganti.</p>
+    <button id="bProd">Muat ulang produk</button><div id="prodMeta"></div>
+    <div class="products" id="prods"></div>
+  </section>
+
+  <div class="grid g2">
+    <section class="card">
+      <h2>Transfer saldo</h2>
+      <p class="sub">Bila kedua akun beda shard, sistem memakai Two-Phase Commit agar uang tidak hilang atau ganda.</p>
+      <form id="fTr">
+        <div class="row">
+          <div><label for="from">Dari pelanggan</label><input id="from" type="number" min="1" value="1" required></div>
+          <div><label for="to">Ke pelanggan</label><input id="to" type="number" min="1" value="2" required></div>
+          <div><label for="amt">Jumlah (Rp)</label><input id="amt" type="number" min="1" value="1000" required></div>
+        </div>
+        <details>
+          <summary>Mode simulasi kegagalan (untuk demo)</summary>
+          <label class="radio"><input type="radio" name="crash" value="" checked><span>Normal<small>Transfer berjalan sampai selesai.</small></span></label>
+          <label class="radio"><input type="radio" name="crash" value="before-decision"><span>Koordinator mati sebelum keputusan<small>Transaksi menggantung. Saat dipulihkan akan dibatalkan.</small></span></label>
+          <label class="radio"><input type="radio" name="crash" value="after-decision"><span>Koordinator mati setelah keputusan COMMIT<small>Transaksi menggantung. Saat dipulihkan akan diselesaikan.</small></span></label>
+        </details>
+        <div style="margin-top:14px"><button class="pri" id="bTr">Kirim transfer</button></div>
+      </form>
+      <div id="trOut"></div>
+    </section>
+    <section class="card">
+      <h2>Transaksi menggantung</h2>
+      <p class="sub">Muncul setelah simulasi koordinator mati. Selama menggantung, akun terkait terkunci.</p>
+      <div id="doubtOut"><div class="empty">Memuat...</div></div>
+      <div style="margin-top:12px"><button id="bRec">Pulihkan semua</button></div>
+      <div id="recOut"></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Aktivitas sistem</h2>
+    <p class="sub">Catatan permintaan terakhir ke server (metode, alamat, status, waktu).</p>
+    <div class="log" id="log"><div class="empty">Belum ada aktivitas.</div></div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const fmt = (n) => new Intl.NumberFormat('id-ID').format(n);
+const rp = (n) => 'Rp ' + fmt(Math.round(Number(n)));
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const COLORS = ['var(--s1)', 'var(--s2)', 'var(--s3)'];
+let toastT;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600); }
+const logs = [];
+function addLog(m, u, s, ms) {
+  logs.unshift({ t: new Date().toLocaleTimeString('id-ID'), m, u, s, ms }); logs.length = Math.min(logs.length, 12);
+  $('#log').innerHTML = logs.map((l) => `<div><span class="t">${l.t}</span><b>${l.m}</b><span>${esc(l.u)}</span><span class="s${String(l.s)[0]}">${l.s || 'ERR'}</span><span class="t">${l.ms} ms</span></div>`).join('');
+}
+async function api(method, url, body, silent) {
+  const t0 = performance.now(); let status = 0, data = null;
+  try {
+    const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    status = r.status; data = await r.json().catch(() => null);
+  } catch (e) { data = null; }
+  const ms = Math.round(performance.now() - t0);
+  if (!silent) addLog(method, url, status, ms);
+  $('#banner').style.display = status === 0 ? 'block' : 'none';
+  return { status, data, ms };
+}
+function busy(btn, on) {
+  if (on) { btn.dataset.l = btn.textContent; btn.textContent = 'Memproses...'; btn.disabled = true; }
+  else { btn.textContent = btn.dataset.l || btn.textContent; btn.disabled = false; }
+}
+
+/* ---------- status shard ---------- */
+async function refreshHealth() {
+  const { status, data } = await api('GET', '/health', null, true);
+  if (!data) { $('#chips').innerHTML = '<span class="chip down"><span class="dot"></span>Server tidak terhubung</span>'; return; }
+  const total = data.active_shards;
+  $('#chips').innerHTML = Array.from({ length: total }, (_, i) => {
+    const name = 'shard' + (i + 1), up = (data.up || []).includes(name);
+    return `<span class="chip ${up ? 'up' : 'down'}"><span class="dot"></span>${name}: ${up ? 'aktif' : 'mati'}</span>`;
+  }).join('');
+}
+async function refreshStats() {
+  const { data } = await api('GET', '/stats', null, true);
+  if (!data) return;
+  const ps = data.per_shard, tot = ps.reduce((a, s) => a + (s.customers || 0), 0), max = Math.max(1, ...ps.map((s) => s.customers || 0));
+  $('#stCust').textContent = fmt(tot);
+  $('#bars').innerHTML = ps.map((s, i) => s.status === 'DOWN'
+    ? `<div class="brow"><div class="top"><b>${s.shard}</b><span class="badge w" style="margin:0">tidak aktif</span></div><div class="track"></div></div>`
+    : `<div class="brow"><div class="top"><b>${s.shard}</b><span>${fmt(s.customers)} pelanggan (${tot ? Math.round(s.customers * 100 / tot) : 0}%)</span></div><div class="track"><div class="fill" style="width:${s.customers * 100 / max}%;background:${COLORS[i]}"></div></div></div>`).join('');
+  const bal = await api('GET', '/total-balance', null, true);
+  if (bal.data && bal.data.total_balance !== undefined) {
+    $('#stBal').textContent = rp(bal.data.total_balance);
+    $('#stBalHint').textContent = bal.data.partial ? 'Belum lengkap: ' + bal.data.down.join(', ') + ' mati' : 'agregasi lintas shard';
+  }
+}
+async function refreshDoubt() {
+  const { data } = await api('GET', '/in-doubt', null, true);
+  if (!data) return;
+  const list = data.in_doubt || [], gids = [...new Set(list.map((x) => x.gid))];
+  $('#stDoubt').textContent = gids.length;
+  $('#doubtOut').innerHTML = gids.length
+    ? gids.map((g) => `<div class="msg warn"><b>Transaksi ${esc(g.slice(4, 12))}...</b>Menunggu keputusan di: ${list.filter((x) => x.gid === g).map((x) => x.shard).join(', ')}</div>`).join('')
+    : '<div class="msg ok"><b>Tidak ada transaksi menggantung</b>Semua transaksi sudah selesai.</div>';
+}
+
+/* ---------- cari pelanggan ---------- */
+$('#fSearch').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = parseInt($('#cid').value, 10), out = $('#searchOut');
+  if (!Number.isInteger(id) || id < 1) { out.innerHTML = '<div class="msg bad"><b>Nomor tidak valid</b>Masukkan angka 1 atau lebih.</div>'; return; }
+  busy($('#bSearch'), true);
+  const { status, data, ms } = await api('GET', '/customers/' + id);
+  busy($('#bSearch'), false);
+  if (status === 200) out.innerHTML = `<div class="cust"><div class="n">${esc(data.name)}</div><div class="m">Wilayah ${esc(data.region)}</div><div class="bal">${rp(data.balance)}</div>
+    <span class="badge g">Disimpan di ${esc(data.shard)}</span><span class="badge">Hanya 1 shard dihubungi</span><span class="badge">${ms} ms</span></div>`;
+  else if (status === 404) out.innerHTML = '<div class="msg warn"><b>Pelanggan tidak ditemukan</b>Coba nomor antara 1 sampai 1000.</div>';
+  else if (status === 503) out.innerHTML = `<div class="msg bad"><b>Data tidak bisa diakses sementara</b>${esc(data.error)}. Data pelanggan ini hanya ada di shard tersebut, jadi sistem menolak daripada memberi data yang salah (konsistensi diutamakan). Pelanggan di shard lain tetap bisa dicari.</div>`;
+  else out.innerHTML = '<div class="msg bad"><b>Terjadi kesalahan</b>Server tidak merespons.</div>';
+});
+
+/* ---------- daftar (scatter-gather) ---------- */
+$('#bList').addEventListener('click', async () => {
+  busy($('#bList'), true);
+  const { status, data, ms } = await api('GET', '/customers?limit=' + $('#lim').value);
+  busy($('#bList'), false);
+  const out = $('#listOut');
+  if (status !== 200 || !data) { out.innerHTML = '<div class="msg bad"><b>Gagal memuat daftar</b>Periksa koneksi server.</div>'; return; }
+  out.innerHTML = (data.partial ? `<div class="msg warn"><b>Hasil belum lengkap</b>${data.down.join(', ')} sedang mati, jadi sebagian pelanggan tidak ditampilkan. Sistem tetap menjawab (ketersediaan diutamakan).</div>` : '')
+    + `<span class="badge g">Digabung dari ${data.shards_hit} shard</span><span class="badge">${data.count} baris</span><span class="badge">${ms} ms</span>`
+    + `<div class="tablewrap"><table><thead><tr><th>No</th><th>Nama</th><th>Wilayah</th><th class="r">Saldo</th></tr></thead><tbody>`
+    + data.rows.map((r) => `<tr><td>${r.id}</td><td>${esc(r.name)}</td><td>${esc(r.region)}</td><td class="r">${rp(r.balance)}</td></tr>`).join('') + '</tbody></table></div>';
+});
+
+/* ---------- produk ---------- */
+async function loadProducts() {
+  busy($('#bProd'), true);
+  const { status, data } = await api('GET', '/products');
+  busy($('#bProd'), false);
+  if (status !== 200 || !data) { $('#prods').innerHTML = ''; $('#prodMeta').innerHTML = '<div class="msg bad"><b>Produk tidak bisa dimuat</b>Semua replika tidak tersedia.</div>'; return; }
+  $('#prodMeta').innerHTML = `<span class="badge g">Dibaca dari ${esc(data.served_by)}</span>` + (data.failover ? '<span class="badge w">Pindah ke replika lain (failover)</span>' : '');
+  $('#prods').innerHTML = data.rows.map((p) => `<div class="prod"><div class="pn">${esc(p.name)}</div><div class="pp">${rp(p.price)}</div></div>`).join('');
+}
+$('#bProd').addEventListener('click', loadProducts);
+
+/* ---------- transfer ---------- */
+$('#fTr').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const from = parseInt($('#from').value, 10), to = parseInt($('#to').value, 10), amt = Number($('#amt').value);
+  const crash = document.querySelector('input[name=crash]:checked').value, out = $('#trOut');
+  if (!(from >= 1 && to >= 1)) { out.innerHTML = '<div class="msg bad"><b>Nomor pelanggan tidak valid</b>Isi angka 1 atau lebih.</div>'; return; }
+  if (from === to) { out.innerHTML = '<div class="msg bad"><b>Pengirim dan penerima sama</b>Pilih dua pelanggan yang berbeda.</div>'; return; }
+  if (!(amt > 0)) { out.innerHTML = '<div class="msg bad"><b>Jumlah tidak valid</b>Isi jumlah lebih dari 0.</div>'; return; }
+  busy($('#bTr'), true);
+  const { status, data } = await api('POST', '/transfer', { from_id: from, to_id: to, amount: amt, crash });
+  busy($('#bTr'), false);
+  if (!data) { out.innerHTML = '<div class="msg bad"><b>Server tidak merespons</b></div>'; return; }
+  const steps = (data.log || []).length ? `<ol class="steps">${data.log.map((l) => `<li>${esc(l)}</li>`).join('')}</ol>` : '';
+  const route = data.from_shard ? `<span class="badge">${esc(data.from_shard)} → ${esc(data.to_shard)}</span><span class="badge">Two-Phase Commit</span>` : (data.mode === 'local' ? `<span class="badge">Satu shard (${esc(data.shard)}), tanpa 2PC</span>` : '');
+  if (data.committed) { out.innerHTML = `<div class="msg ok"><b>Transfer berhasil: ${rp(amt)}</b>Saldo kedua akun sudah diperbarui.</div>${route}${steps}`; toast('Transfer berhasil'); }
+  else if (data.crashed) out.innerHTML = `<div class="msg warn"><b>Koordinator mati (simulasi)</b>Transaksi menggantung dan akun terkunci. Tekan "Pulihkan semua" di panel sebelah.</div>${route}${steps}`;
+  else out.innerHTML = `<div class="msg bad"><b>Transfer dibatalkan, saldo tidak berubah</b>${esc(translate(data.reason || data.error))}</div>${route}${steps}`;
+  refreshStats(); refreshDoubt();
+});
+function translate(r) {
+  if (!r) return 'Salah satu shard tidak dapat dihubungi, sehingga seluruh transaksi dibatalkan agar uang tidak hilang atau ganda.';
+  if (/lock timeout/i.test(r)) return 'Akun sedang terkunci oleh transaksi yang menggantung. Pulihkan dulu transaksi tersebut.';
+  if (/balance_check|check constraint/i.test(r)) return 'Saldo pengirim tidak cukup.';
+  if (/tidak ada/i.test(r)) return r;
+  return r;
+}
+
+/* ---------- recovery ---------- */
+$('#bRec').addEventListener('click', async () => {
+  busy($('#bRec'), true);
+  const { data } = await api('POST', '/recover');
+  busy($('#bRec'), false);
+  const a = (data && data.actions) || [];
+  $('#recOut').innerHTML = a.length
+    ? `<div class="msg info"><b>Pemulihan selesai</b>${a.map((x) => `${esc(x.shard)}: ${esc(x.status)}`).join('<br>')}</div>` : '<div class="msg info"><b>Tidak ada yang perlu dipulihkan</b></div>';
+  toast('Pemulihan dijalankan'); refreshStats(); refreshDoubt();
+});
+
+/* ---------- mulai ---------- */
+function refreshAll() { refreshHealth(); refreshStats(); refreshDoubt(); }
+refreshAll(); loadProducts();
+setInterval(refreshHealth, 4000); setInterval(() => { refreshStats(); refreshDoubt(); }, 10000);
+</script>
+</body>
+</html>

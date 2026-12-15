@@ -1,0 +1,82 @@
+Pelanggan uji: A=1 (shard2), B=2 (shard3), T=2 (shard3)
+
+### 1. KONDISI NORMAL
+  [200] GET /customers/1  (9 ms)
+        {"id":1,"name":"Pelanggan 1","region":"Sumatera","balance":"1000000","shard":"shard2","shards_hit":1}
+  [200] GET /customers?limit=3  (6 ms)
+        {"shards_hit":3,"partial":false,"down":[],"count":3,"rows":[{"id":1,"name":"Pelanggan 1","region":"Sumatera","balance":"1000000"},{"id":2,"name":"Pelanggan 2","region":"Kalimantan","balance":"1000000"},{"id":3,"name":"Pelanggan 3","region":"Sulawesi","balance":"1000000"}]}
+  [200] GET /total-balance  (4 ms)
+        {"total_balance":1000000000,"accounts":1000,"partial":false,"down":[]}
+  [200] GET /products  (4 ms)
+        {"served_by":"shard2","failover":false,"count":20,"rows":[{"id":1,"name":"Produk 1","price":"10000"},{"id":2,"name":"Produk 2","price":"20000"},{"id":3,"name":"Produk 3","price":"30000"},{"id":4,"name":"Produk 4","price":"40000"},{"id":5,"name":"Produk 5","price":"50000"},{"id":6,"name":"Produk 6","
+  [200] POST /transfer {"from_id":1,"to_id":2,"amount":1000}  (58 ms)
+        {"mode":"2pc","from_shard":"shard2","to_shard":"shard3","gid":"ddb_2f4984cb-282f-4c3a-9c40-1648b601e77c","committed":true,"decision":"COMMIT","pending":[],"log":["fase 1: semua partisipan vote YES","keputusan COMMIT dicatat di tx_log","fase 2: semua COMMIT PREPARED sukses"]}
+
+### 2. MATIKAN shard3 (simulasi node crash / partisi)
+  [200] GET /customers/1  (7 ms)
+        {"id":1,"name":"Pelanggan 1","region":"Sumatera","balance":"999000","shard":"shard2","shards_hit":1}
+  [503] GET /customers/2  (10 ms)
+        {"error":"shard3 tidak tersedia","shards_hit":1}
+  [200] GET /customers/3  (8 ms)
+        {"id":3,"name":"Pelanggan 3","region":"Sulawesi","balance":"1000000","shard":"shard1","shards_hit":1}
+  [503] GET /customers/4  (8 ms)
+        {"error":"shard3 tidak tersedia","shards_hit":1}
+  [503] GET /customers/5  (7 ms)
+        {"error":"shard3 tidak tersedia","shards_hit":1}
+  [200] GET /customers/6  (6 ms)
+        {"id":6,"name":"Pelanggan 6","region":"Sumatera","balance":"1000000","shard":"shard1","shards_hit":1}
+  [200] GET /customers?limit=5  (8 ms)
+        {"shards_hit":3,"partial":true,"down":["shard3"],"count":5,"rows":[{"id":1,"name":"Pelanggan 1","region":"Sumatera","balance":"999000"},{"id":3,"name":"Pelanggan 3","region":"Sulawesi","balance":"1000000"},{"id":6,"name":"Pelanggan 6","region":"Sumatera","balance":"1000000"},{"id":7,"name":"Pelangga
+  [503] GET /customers?limit=5&strict=1  (9 ms)
+        {"error":"strict mode: ada shard mati","down":["shard3"]}
+  [200] GET /total-balance  (7 ms)
+        {"total_balance":661999000,"accounts":662,"partial":true,"down":["shard3"],"note":"nilai ini batas bawah (lower bound), bukan total sebenarnya"}
+  [503] GET /total-balance?strict=1  (7 ms)
+        {"error":"strict mode: total tidak akurat, ada shard mati","down":["shard3"]}
+  [200] GET /products  (9 ms)
+        {"served_by":"shard1","failover":true,"count":20,"rows":[{"id":1,"name":"Produk 1","price":"10000"},{"id":2,"name":"Produk 2","price":"20000"},{"id":3,"name":"Produk 3","price":"30000"},{"id":4,"name":"Produk 4","price":"40000"},{"id":5,"name":"Produk 5","price":"50000"},{"id":6,"name":"Produk 6","p
+  [200] GET /products  (5 ms)
+        {"served_by":"shard1","failover":false,"count":20,"rows":[{"id":1,"name":"Produk 1","price":"10000"},{"id":2,"name":"Produk 2","price":"20000"},{"id":3,"name":"Produk 3","price":"30000"},{"id":4,"name":"Produk 4","price":"40000"},{"id":5,"name":"Produk 5","price":"50000"},{"id":6,"name":"Produk 6","
+  [200] GET /products  (4 ms)
+        {"served_by":"shard2","failover":false,"count":20,"rows":[{"id":1,"name":"Produk 1","price":"10000"},{"id":2,"name":"Produk 2","price":"20000"},{"id":3,"name":"Produk 3","price":"30000"},{"id":4,"name":"Produk 4","price":"40000"},{"id":5,"name":"Produk 5","price":"50000"},{"id":6,"name":"Produk 6","
+  [503] POST /products {"id":999,"name":"Produk Baru","price":5000}  (20 ms)
+        {"gid":"ddb_0a0aae0b-a5a8-427c-a15f-fb61f70faa4f","committed":false,"decision":"ABORT","reason":"","log":["fase 1: ada vote NO / node gagal -> ABORT"]}
+  [503] GET /health  (8 ms)
+        {"active_shards":3,"up":["shard1","shard2"],"down":["shard3"]}
+
+### 3. TRANSFER LINTAS SHARD saat shard3 mati -> harus ABORT, saldo tidak berubah
+  [409] POST /transfer {"from_id":1,"to_id":2,"amount":500}  (12 ms)
+        {"mode":"2pc","from_shard":"shard2","to_shard":"shard3","gid":"ddb_7ff0d112-e586-4cba-b664-fd9869301eb5","committed":false,"decision":"ABORT","reason":"","log":["fase 1: ada vote NO / node gagal -> ABORT"]}
+
+### 4. NYALAKAN shard3 kembali
+  [200] GET /health  (20 ms)
+        {"active_shards":3,"up":["shard1","shard2","shard3"],"down":[]}
+  [200] GET /total-balance  (10 ms)
+        {"total_balance":1000000000,"accounts":1000,"partial":false,"down":[]}
+
+### 5. KOORDINATOR MATI SETELAH PREPARE (sebelum keputusan) -> in-doubt, presumed abort
+  [202] POST /transfer {"from_id":1,"to_id":2,"amount":2000,"crash":"before-decision"}  (11 ms)
+        {"mode":"2pc","from_shard":"shard2","to_shard":"shard3","gid":"ddb_69534d3a-9da5-4502-8a5a-4318fb20f566","committed":false,"decision":"UNKNOWN","crashed":true,"log":["fase 1: semua partisipan vote YES","KOORDINATOR MATI sebelum mencatat keputusan -> partisipan in-doubt. Jalankan POST /recover (presu
+  [200] GET /in-doubt  (8 ms)
+        {"in_doubt":[{"shard":"shard2","gid":"ddb_69534d3a-9da5-4502-8a5a-4318fb20f566","prepared":"2026-12-15T06:18:20.638Z"},{"shard":"shard3","gid":"ddb_69534d3a-9da5-4502-8a5a-4318fb20f566","prepared":"2026-12-15T06:18:20.638Z"}],"unreachable":[]}
+  (transfer pada akun yang sama sekarang tertahan lock, gagal setelah 2 detik = sifat BLOCKING 2PC)
+  [409] POST /transfer {"from_id":1,"to_id":2,"amount":1}  (2009 ms)
+        {"mode":"2pc","from_shard":"shard2","to_shard":"shard3","gid":"ddb_89fbea93-7712-4599-9061-da7f399834d5","committed":false,"decision":"ABORT","reason":"canceling statement due to lock timeout","log":["fase 1: ada vote NO / node gagal -> ABORT"]}
+  [200] POST /recover  (13 ms)
+        {"actions":[{"shard":"shard2","gid":"ddb_69534d3a-9da5-4502-8a5a-4318fb20f566","status":"rolled back"},{"shard":"shard3","gid":"ddb_69534d3a-9da5-4502-8a5a-4318fb20f566","status":"rolled back"}]}
+  [200] GET /in-doubt  (4 ms)
+        {"in_doubt":[],"unreachable":[]}
+
+### 6. KOORDINATOR MATI SETELAH MENCATAT COMMIT -> recovery harus COMMIT
+  [202] POST /transfer {"from_id":1,"to_id":2,"amount":3000,"crash":"after-decision"}  (14 ms)
+        {"mode":"2pc","from_shard":"shard2","to_shard":"shard3","gid":"ddb_2f61331d-6e25-4200-a00e-d4861e844658","committed":false,"decision":"COMMIT","crashed":true,"log":["fase 1: semua partisipan vote YES","keputusan COMMIT dicatat di tx_log","KOORDINATOR MATI setelah mencatat COMMIT -> partisipan in-dou
+  [200] GET /in-doubt  (4 ms)
+        {"in_doubt":[{"shard":"shard2","gid":"ddb_2f61331d-6e25-4200-a00e-d4861e844658","prepared":"2026-12-15T06:18:22.696Z"},{"shard":"shard3","gid":"ddb_2f61331d-6e25-4200-a00e-d4861e844658","prepared":"2026-12-15T06:18:22.696Z"}],"unreachable":[]}
+  [200] POST /recover  (13 ms)
+        {"actions":[{"shard":"shard2","gid":"ddb_2f61331d-6e25-4200-a00e-d4861e844658","status":"committed"},{"shard":"shard3","gid":"ddb_2f61331d-6e25-4200-a00e-d4861e844658","status":"committed"}]}
+  [200] GET /in-doubt  (4 ms)
+        {"in_doubt":[],"unreachable":[]}
+  [200] GET /total-balance  (4 ms)
+        {"total_balance":1000000000,"accounts":1000,"partial":false,"down":[]}
+
+Selesai. Log tersimpan di C:\proyek\ddbms-tokonusa\results\failure-test.log
